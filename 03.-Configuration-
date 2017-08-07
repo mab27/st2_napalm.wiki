@@ -233,6 +233,50 @@ end
   stderr: ''
 ```
 
+Load(merge) a configuration First prepare a .txt file with the configuration (or the config part) you want to deploy (or add). Example with the file below config_file_arista_1.txt:
+
+```
+ip routing
+!
+router bgp 65070
+   router-id 70.70.70.70
+   neighbor 172.16.0.10 remote-as 65010
+   neighbor 172.16.0.20 remote-as 65020
+   neighbor 172.16.0.80 remote-as 65080
+   network 70.70.1.0/24
+   network 70.70.2.0/24
+   network 70.70.3.0/24
+!
+```
+Then call the st2 command:
+```
+mab@mab-infra:~/automation/crafted_files$ sudo st2 run napalm.loadconfig hostname=arista1 config_file=/home/mab/automation/crafted_files/config_file_arista_1.txt
+..
+id: 59887dea7cae2206e2fa792b
+status: succeeded
+parameters: 
+  config_file: /home/mab/automation/crafted_files/config_file_arista_1.txt
+  hostname: arista1
+result: 
+  exit_code: 0
+  result: load (merge) successful on arista1
+  stderr: ''
+  stdout: ''
+```
+
+Then check on the router:
+```
+localhost#show ip bgp summary
+BGP summary information for VRF default
+Router identifier 70.70.70.70, local AS number 65070
+Neighbor Status Codes: m - Under maintenance
+  Neighbor         V  AS           MsgRcvd   MsgSent  InQ OutQ  Up/Down State  PfxRcd PfxAcc
+  172.16.0.10      4  65010              3         3    0    0 00:00:18 Estab  2      2
+  172.16.0.20      4  65020              0         0    0    0 00:10:03 Active        
+  172.16.0.80      4  65080              0         0    0    0 00:10:03 Active        
+localhost#
+```
+
 - Perform a configuration consitency check (compare actual config to a golden config stored on a github repo):
 ```
 
